@@ -89,6 +89,8 @@ I'm an Engineer and a final-year Computer Science (Data Science) student from In
 
 <br clear="both">
 
+<img src="https://raw.githubusercontent.com/ebrahimgamdiwala/ebrahimgamdiwala/output/activity-graph.svg" alt="Ebrahim's GitHub Activity Graph" width="100%" />
+
 <img src="https://raw.githubusercontent.com/ebrahimgamdiwala/ebrahimgamdiwala/output/snake.svg" alt="Snake animation" />
 
 ###

@@ -1,4 +1,4 @@
-name: Generate snake animation
+name: Generate snake animation and activity graph
 
 on:
   schedule:
@@ -18,13 +18,20 @@ jobs:
     timeout-minutes: 5
 
     steps:
+      - uses: actions/checkout@v4
+
+      - name: generate activity-graph.svg
+        run: mkdir -p dist && python3 .github/scripts/activity_graph.py "${{ github.repository_owner }}" dist/activity-graph.svg
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: generate snake.svg
         uses: Platane/snk/svg-only@v3
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: dist/snake.svg?palette=github-dark
 
-      - name: push snake.svg to the output branch
+      - name: push images to the output branch
         uses: crazy-max/ghaction-github-pages@v3.1.0
         with:
           target_branch: output
