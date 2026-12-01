@@ -3,7 +3,7 @@
 ###
 
 <div align="left">
-I'm an Engineer and a third-year Computer Science (Data Science) student from India. I am passionate about building efficient web applications and exploring the fields of Machine Learning and backend development with Python and Flask.
+I'm an Engineer and a final-year Computer Science (Data Science) student from India. I am passionate about building efficient web applications and exploring the fields of Machine Learning and backend development with Python and Flask.
 </div>
 
 ###
@@ -17,6 +17,10 @@ I'm an Engineer and a third-year Computer Science (Data Science) student from In
   <a href="https://github.com/ebrahimgamdiwala">
     <img src="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=ebrahimgamdiwala&theme=radical" alt="Ebrahim's GitHub Contribution"/>
   </a>
+</p>
+<p align="center">
+  <a href="https://github.com/ebrahimgamdiwala"><img alt="Ebrahim's GitHub Stats" src="https://github-profile-summary-cards.vercel.app/api/cards/stats?username=ebrahimgamdiwala&theme=radical" width="49%"/></a>
+  <a href="https://github.com/ebrahimgamdiwala"><img alt="Ebrahim's Top Languages" src="https://github-profile-summary-cards.vercel.app/api/cards/most-commit-language?username=ebrahimgamdiwala&theme=radical" width="49%"/></a>
 </p>
 
 ###
