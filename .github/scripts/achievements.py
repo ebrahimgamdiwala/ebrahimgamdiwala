@@ -8,12 +8,15 @@ The rank colors come from this profile. The script uses only the Python standard
 Usage: GITHUB_TOKEN=... python achievements.py <username> <output.svg>
 """
 
+import json
 import math
+import os
 import sys
+import urllib.request
 from datetime import datetime, timezone
 
 from achievement_icons import ICONS
-from isocalendar import BACKGROUND, BORDER, MUTED, TEXT, glow_filter, graphql
+from isocalendar import BACKGROUND, BORDER, MUTED, TEXT, glow_filter
 
 WIDTH = 1000
 COLUMNS = 4
@@ -63,16 +66,39 @@ query($login: String!) {
 
 def main():
 	username, output_path = sys.argv[1], sys.argv[2]
-	user = graphql(QUERY, {"login": username})["user"]
+	user = fetch_user(username)
 	unlocked = [achievement for achievement in achievements(user) if achievement["rank"] != "X"]
 	unlocked.sort(key=lambda item: RANK_ORDER[item["rank"]] + item["progress"] * 0.99, reverse=True)
 	with open(output_path, "w") as file:
 		file.write(render_svg(unlocked))
 
 
+def fetch_user(username):
+	"""Load the user. The workflow token cannot read some fields (gists, for example).
+	GitHub then still answers with the other fields, and those achievements are left out."""
+	request = urllib.request.Request(
+		"https://api.github.com/graphql",
+		data=json.dumps({"query": QUERY, "variables": {"login": username}}).encode(),
+		headers={"Authorization": f"bearer {os.environ['GITHUB_TOKEN']}"},
+	)
+	with urllib.request.urlopen(request) as response:
+		result = json.load(response)
+	for error in result.get("errors", []):
+		print(f"Skipped {'.'.join(map(str, error.get('path', [])))}: {error['message']}")
+	if not (result.get("data") or {}).get("user"):
+		raise RuntimeError(result.get("errors"))
+	return result["data"]["user"]
+
+
+def total(user, field):
+	"""The totalCount of a field, or None when the token cannot read it."""
+	value = user.get(field)
+	return value["totalCount"] if value else None
+
+
 def achievements(user):
 	"""The same achievements, texts and rank limits as the original plugin."""
-	owned = user["owned"]["nodes"]
+	owned = (user.get("owned") or {}).get("nodes") or []
 	languages = {language["name"] for repository in owned for language in repository["languages"]["nodes"]}
 	created = datetime.fromisoformat(user["createdAt"].replace("Z", "+00:00"))
 	years = (datetime.now(timezone.utc) - created).days / 365.25
@@ -81,28 +107,36 @@ def achievements(user):
 		return f"{value} {singular if value == 1 else plural or singular + 's'}"
 
 	values = [
-		("Developer", user["repositories"]["totalCount"], "Published {}", ("public repository", "public repositories"), [1, 20, 50, 100, 250]),
-		("Forker", user["forks"]["totalCount"], "Forked {}", ("public repository", "public repositories"), [1, 5, 10, 20, 50]),
-		("Contributor", user["pullRequests"]["totalCount"], "Opened {}", ("pull request", None), [1, 200, 500, 1000, 2500]),
-		("Manager", user["projectsV2"]["totalCount"], "Created {}", ("user project", None), [1, 2, 3, 4, 5]),
-		("Reviewer", user["contributionsCollection"]["pullRequestReviewContributions"]["totalCount"], "Reviewed {}", ("pull request", None), [1, 200, 500, 1000, 2500]),
-		("Gister", user["gists"]["totalCount"], "Published {}", ("gist", None), [1, 20, 50, 100, 250]),
-		("Worker", user["organizations"]["totalCount"], "Joined {}", ("organization", None), [1, 2, 4, 8, 10]),
-		("Stargazer", user["starredRepositories"]["totalCount"], "Starred {}", ("repository", "repositories"), [1, 200, 500, 1000, 2500]),
-		("Follower", user["following"]["totalCount"], "Following {}", ("user", None), [1, 200, 500, 1000, 2500]),
-		("Influencer", user["followers"]["totalCount"], "Followed by {}", ("user", None), [1, 200, 500, 1000, 2500]),
+		("Developer", total(user, "repositories"), "Published {}", ("public repository", "public repositories"), [1, 20, 50, 100, 250]),
+		("Forker", total(user, "forks"), "Forked {}", ("public repository", "public repositories"), [1, 5, 10, 20, 50]),
+		("Contributor", total(user, "pullRequests"), "Opened {}", ("pull request", None), [1, 200, 500, 1000, 2500]),
+		("Manager", total(user, "projectsV2"), "Created {}", ("user project", None), [1, 2, 3, 4, 5]),
+		("Reviewer", total(user.get("contributionsCollection") or {}, "pullRequestReviewContributions"), "Reviewed {}", ("pull request", None), [1, 200, 500, 1000, 2500]),
+		("Gister", total(user, "gists"), "Published {}", ("gist", None), [1, 20, 50, 100, 250]),
+		("Worker", total(user, "organizations"), "Joined {}", ("organization", None), [1, 2, 4, 8, 10]),
+		("Stargazer", total(user, "starredRepositories"), "Starred {}", ("repository", "repositories"), [1, 200, 500, 1000, 2500]),
+		("Follower", total(user, "following"), "Following {}", ("user", None), [1, 200, 500, 1000, 2500]),
+		("Influencer", total(user, "followers"), "Followed by {}", ("user", None), [1, 200, 500, 1000, 2500]),
 		("Maintainer", max((repository["stargazerCount"] for repository in owned), default=0), "Maintaining a repository with {}", ("star", None), [1, 1000, 5000, 10000, 25000]),
 		("Inspirer", max((repository["forkCount"] for repository in owned), default=0), "Created a repository forked {}", ("time", None), [1, 100, 500, 1000, 2500]),
 		("Polyglot", len(languages), "Using {}", ("programming language", None), [1, 4, 8, 16, 32]),
 		("Member", years, "Registered {} ago", ("year", None), [1, 3, 5, 10, 15]),
-		("Chatter", user["repositoryDiscussions"]["totalCount"] + user["repositoryDiscussionComments"]["totalCount"], "Took part in discussions {}", ("time", None), [1, 200, 500, 1000, 2500]),
-		("Helper", user["answers"]["totalCount"], "Answered and solved {}", ("discussion", None), [1, 20, 50, 100, 250]),
+		("Chatter", discussions(user), "Took part in discussions {}", ("time", None), [1, 200, 500, 1000, 2500]),
+		("Helper", total(user, "answers"), "Answered and solved {}", ("discussion", None), [1, 20, 50, 100, 250]),
 	]
 	result = []
 	for title, value, template, (singular, plural), limits in values:
+		if value is None:
+			continue
 		shown = math.floor(value)
 		result.append({"title": title, "text": template.format(count(shown, singular, plural)), "value": value, **rank(value, limits)})
 	return result
+
+
+def discussions(user):
+	started = total(user, "repositoryDiscussions")
+	comments = total(user, "repositoryDiscussionComments")
+	return None if started is None or comments is None else started + comments
 
 
 def rank(value, limits):
