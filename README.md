@@ -1,5 +1,6 @@
+<!-- Hi 👋! My name is Ebrahim Gamdiwala. I'm an Engineer and a final-year Computer Science (Data Science) student from India. -->
 <p align="center">
-  <img src="assets/header.webp" alt="Hi, I'm Ebrahim Gamdiwala. Engineer." width="100%" />
+  <img src="assets/header.webp" alt="Hi 👋! My name is Ebrahim Gamdiwala, an Engineer." title="Hi 👋! My name is Ebrahim Gamdiwala." width="100%" />
 </p>
 
 <div align="left">
