@@ -11,19 +11,7 @@ I'm an Engineer and a final-year Computer Science (Data Science) student from In
 
 ###
 
-<p align="center">
-  <a href="https://github.com/ebrahimgamdiwala">
-    <img src="https://github-readme-streak-stats.herokuapp.com/?user=ebrahimgamdiwala&theme=radical&border=7F3FBF&background=0D1117" alt="Ebrahim's GitHub streak"/>
-  </a>
-</p>
-<p align="center">
-  <a href="https://github.com/ebrahimgamdiwala">
-    <img src="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=ebrahimgamdiwala&theme=radical" alt="Ebrahim's GitHub Contribution"/>
-  </a>
-</p>
-<p align="center">
-  <a href="https://github.com/ebrahimgamdiwala"><img alt="Ebrahim's GitHub Stats" src="https://github-profile-summary-cards.vercel.app/api/cards/stats?username=ebrahimgamdiwala&theme=radical" width="49%"/></a>
-</p>
+<img src="https://raw.githubusercontent.com/ebrahimgamdiwala/ebrahimgamdiwala/output/alltime.svg" alt="Ebrahim's all-time GitHub stats: contributions per month, longest streak, commits, pull requests and issues" width="100%" />
 
 ###
 

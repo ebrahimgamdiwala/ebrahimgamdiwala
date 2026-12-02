@@ -1,4 +1,4 @@
-name: Generate snake animation and 3D calendar
+name: Generate snake animation and 3D cards
 
 on:
   schedule:
@@ -22,6 +22,11 @@ jobs:
 
       - name: generate isocalendar.svg
         run: mkdir -p dist && python3 .github/scripts/isocalendar.py "${{ github.repository_owner }}" dist/isocalendar.svg
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: generate alltime.svg
+        run: python3 .github/scripts/alltime.py "${{ github.repository_owner }}" dist/alltime.svg
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
