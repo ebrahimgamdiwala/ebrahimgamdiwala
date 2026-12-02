@@ -1,4 +1,4 @@
-name: Generate snake animation and activity graph
+name: Generate snake animation, activity graph and 3D calendar
 
 on:
   schedule:
@@ -22,6 +22,11 @@ jobs:
 
       - name: generate activity-graph.svg
         run: mkdir -p dist && python3 .github/scripts/activity_graph.py "${{ github.repository_owner }}" dist/activity-graph.svg
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: generate isocalendar.svg
+        run: python3 .github/scripts/isocalendar.py "${{ github.repository_owner }}" dist/isocalendar.svg
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
