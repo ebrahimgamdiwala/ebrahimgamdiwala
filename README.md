@@ -1,11 +1,18 @@
-<!-- Hi 👋! My name is Ebrahim Gamdiwala. I'm an Engineer and a final-year Computer Science (Data Science) student from India. -->
+<!-- Hi 👋! My name is Ebrahim Gamdiwala. I'm an Engineer and a final-year Computer Science (Data Science) student from Mumbai, India. -->
 <p align="center">
   <img src="assets/header.webp" alt="Hi 👋! My name is Ebrahim Gamdiwala, an Engineer." title="Hi 👋! My name is Ebrahim Gamdiwala." width="100%" />
 </p>
 
-<div align="left">
-I'm an Engineer and a final-year Computer Science (Data Science) student from India. I am passionate about building efficient web applications and exploring the fields of Machine Learning and backend development.
-</div>
+## About me
+
+> [!IMPORTANT]
+> I'm an **Engineer** and a final-year **Computer Science (Data Science)** student from **Mumbai, India**. I build efficient web applications, Machine Learning systems and backends.
+
+- 🌐 **Web:** fast, efficient full-stack web applications
+- 🧠 **Machine Learning:** models and data science, from notebook to production
+- ⚙️ **Backend:** APIs, databases and the systems behind them
+- 🎓 **Education:** final-year Computer Science (Data Science)
+- 📍 **Based in:** Mumbai, India
 
 <img src="https://raw.githubusercontent.com/ebrahimgamdiwala/ebrahimgamdiwala/output/isocalendar.svg" alt="Ebrahim's 3D Contribution Calendar" width="100%" />
 
