@@ -5,7 +5,6 @@
 
 ## About me
 
-> [!IMPORTANT]
 > I'm an **Engineer** and a final-year **Computer Science (Data Science)** student from **Mumbai, India**. I build efficient web applications, Machine Learning systems and backends.
 
 - 🌐 **Web:** fast, efficient full-stack web applications
