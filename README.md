@@ -21,7 +21,6 @@ I'm an Engineer and a final-year Computer Science (Data Science) student from In
 </p>
 <p align="center">
   <a href="https://github.com/ebrahimgamdiwala"><img alt="Ebrahim's GitHub Stats" src="https://github-profile-summary-cards.vercel.app/api/cards/stats?username=ebrahimgamdiwala&theme=radical" width="49%"/></a>
-  <a href="https://github.com/ebrahimgamdiwala"><img alt="Ebrahim's Top Languages" src="https://github-profile-summary-cards.vercel.app/api/cards/most-commit-language?username=ebrahimgamdiwala&theme=radical" width="49%"/></a>
 </p>
 
 ###

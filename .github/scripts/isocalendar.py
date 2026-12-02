@@ -1,5 +1,5 @@
 """Draw a 3D profile card: the last year of contributions as an isometric calendar,
-a radar chart of contribution types, a language chart and streak stats.
+a radar chart of contribution types, top languages by commit and streak stats.
 
 The calendar is based on the isocalendar plugin of lowlighter/metrics (https://github.com/lowlighter/metrics).
 MIT License, Copyright (c) 2020-present lowlighter.
@@ -55,6 +55,10 @@ query($login: String!, $from: DateTime!, $to: DateTime!) {
       totalPullRequestContributions
       totalPullRequestReviewContributions
       totalRepositoryContributions
+      commitContributionsByRepository(maxRepositories: 100) {
+        repository { primaryLanguage { name } }
+        contributions { totalCount }
+      }
     }
   }
 }
@@ -68,7 +72,6 @@ query($login: String!, $after: String) {
       nodes {
         stargazerCount
         forkCount
-        languages(first: 10, orderBy: { field: SIZE, direction: DESC }) { edges { size node { name } } }
       }
     }
   }
@@ -81,7 +84,7 @@ def main():
 	weeks = fetch_weeks(username)
 	profile = {
 		"stats": statistics(weeks),
-		"totals": fetch_totals(username),
+		**fetch_contributions(username),
 		**fetch_repositories(username),
 	}
 	with open(output_path, "w") as file:
@@ -125,21 +128,37 @@ def fetch_weeks(username):
 	return [unique[i : i + 7] for i in range(0, len(unique), 7)]
 
 
-def fetch_totals(username):
+def fetch_contributions(username):
 	now = datetime.now(timezone.utc)
 	variables = {"login": username, "from": (now - timedelta(days=365)).isoformat(), "to": now.isoformat()}
-	totals = graphql(TOTALS_QUERY, variables)["user"]["contributionsCollection"]
-	return {
-		"Commits": totals["totalCommitContributions"],
-		"Issues": totals["totalIssueContributions"],
-		"Pull requests": totals["totalPullRequestContributions"],
-		"Reviews": totals["totalPullRequestReviewContributions"],
-		"Repos": totals["totalRepositoryContributions"],
+	collection = graphql(TOTALS_QUERY, variables)["user"]["contributionsCollection"]
+	totals = {
+		"Commits": collection["totalCommitContributions"],
+		"Issues": collection["totalIssueContributions"],
+		"Pull requests": collection["totalPullRequestContributions"],
+		"Reviews": collection["totalPullRequestReviewContributions"],
+		"Repos": collection["totalRepositoryContributions"],
 	}
+	return {"totals": totals, "languages": languages_by_commit(collection["commitContributionsByRepository"])}
+
+
+def languages_by_commit(repositories):
+	"""Credit each commit to the main language of its repository, like the "Top Languages by Commit" card."""
+	commits = {}
+	for entry in repositories:
+		language = entry["repository"]["primaryLanguage"]
+		if language:
+			commits[language["name"]] = commits.get(language["name"], 0) + entry["contributions"]["totalCount"]
+
+	ranked = sorted(commits.items(), key=lambda item: item[1], reverse=True)
+	top = ranked[: len(LANGUAGE_COLORS) - 1]
+	other = sum(count for _, count in ranked[len(top) :])
+	if other:
+		top.append(("Other", other))
+	return top
 
 
 def fetch_repositories(username):
-	languages = {}
 	stars = forks = 0
 	cursor = None
 	while True:
@@ -147,19 +166,10 @@ def fetch_repositories(username):
 		for repository in page["nodes"]:
 			stars += repository["stargazerCount"]
 			forks += repository["forkCount"]
-			for edge in repository["languages"]["edges"]:
-				name = edge["node"]["name"]
-				languages[name] = languages.get(name, 0) + edge["size"]
 		if not page["pageInfo"]["hasNextPage"]:
 			break
 		cursor = page["pageInfo"]["endCursor"]
-
-	ranked = sorted(languages.items(), key=lambda item: item[1], reverse=True)
-	top = ranked[: len(LANGUAGE_COLORS) - 1]
-	other = sum(size for _, size in ranked[len(top) :])
-	if other:
-		top.append(("Other", other))
-	return {"languages": top, "stars": stars, "forks": forks}
+	return {"stars": stars, "forks": forks}
 
 
 def statistics(weeks):
@@ -310,21 +320,21 @@ def radar(totals, center, radius):
 
 
 def language_chart(languages, center, radius):
-	"""A donut of the languages in public repositories, with a legend beside it."""
+	"""A donut of the languages by commit in the last year, with a legend beside it."""
 	cx, cy = center
-	total = sum(size for _, size in languages) or 1
+	total = sum(count for _, count in languages) or 1
 	inner = radius * 0.58
-	parts = [f'<text x="{cx - radius}" y="{cy - radius - 16}" fill="{TEXT}" font-size="15" font-weight="600">Languages</text>']
+	parts = [f'<text x="{cx - radius}" y="{cy - radius - 16}" fill="{TEXT}" font-size="15" font-weight="600">Top languages by commit</text>']
 	start = -math.pi / 2
-	for index, (name, size) in enumerate(languages):
-		sweep = 2 * math.pi * size / total
+	for index, (name, count) in enumerate(languages):
+		sweep = 2 * math.pi * count / total
 		color = LANGUAGE_COLORS[index % len(LANGUAGE_COLORS)]
 		parts.append(f'<path d="{donut_slice(cx, cy, radius, inner, start, start + sweep)}" fill="{color}" stroke="{BACKGROUND}" stroke-width="2"/>')
 		start += sweep
 
 		y = cy - radius + 8 + index * 24
 		parts.append(f'<rect x="{cx + radius + 24}" y="{y - 10}" width="12" height="12" rx="3" fill="{color}"/>')
-		parts.append(f'<text x="{cx + radius + 44}" y="{y}" fill="{TEXT}" font-size="13">{name} <tspan fill="{MUTED}">{100 * size / total:.1f}%</tspan></text>')
+		parts.append(f'<text x="{cx + radius + 44}" y="{y}" fill="{TEXT}" font-size="13">{name} <tspan fill="{MUTED}">{100 * count / total:.1f}%</tspan></text>')
 	return parts
 
 
