@@ -52,7 +52,6 @@ query($login: String!) {
     contributionsCollection { pullRequestReviewContributions { totalCount } }
     projectsV2 { totalCount }
     organizations { totalCount }
-    gists { totalCount }
     starredRepositories { totalCount }
     followers { totalCount }
     following { totalCount }
@@ -87,7 +86,12 @@ def fetch_user(username):
 		print(f"Skipped {'.'.join(map(str, error.get('path', [])))}: {error['message']}")
 	if not (result.get("data") or {}).get("user"):
 		raise RuntimeError(result.get("errors"))
-	return result["data"]["user"]
+	user = result["data"]["user"]
+	# The workflow token cannot read gists through GraphQL, but the public profile has the count.
+	profile = urllib.request.Request(f"https://api.github.com/users/{username}", headers={"Authorization": f"bearer {os.environ['GITHUB_TOKEN']}"})
+	with urllib.request.urlopen(profile) as response:
+		user["gists"] = {"totalCount": json.load(response)["public_gists"]}
+	return user
 
 
 def total(user, field):
