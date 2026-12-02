@@ -4,8 +4,10 @@
 </p>
 
 <div align="left">
-I'm an Engineer and a final-year Computer Science (Data Science) student from India. I am passionate about building efficient web applications and exploring the fields of Machine Learning and backend development with Python and Flask.
+I'm an Engineer and a final-year Computer Science (Data Science) student from India. I am passionate about building efficient web applications and exploring the fields of Machine Learning and backend development.
 </div>
+
+<img src="https://raw.githubusercontent.com/ebrahimgamdiwala/ebrahimgamdiwala/output/isocalendar.svg" alt="Ebrahim's 3D Contribution Calendar" width="100%" />
 
 ###
 
@@ -88,8 +90,6 @@ I'm an Engineer and a final-year Computer Science (Data Science) student from In
 ###
 
 <br clear="both">
-
-<img src="https://raw.githubusercontent.com/ebrahimgamdiwala/ebrahimgamdiwala/output/isocalendar.svg" alt="Ebrahim's 3D Contribution Calendar" width="100%" />
 
 <img src="https://raw.githubusercontent.com/ebrahimgamdiwala/ebrahimgamdiwala/output/snake.svg" alt="Snake animation" />
 
