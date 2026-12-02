@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/header.webp" alt="Hi, I'm Ebrahim Gamdiwala. Engineer." width="100%" />
+</p>
+
 <h2 align="left">Hi 👋! My name is Ebrahim Gamdiwala.</h2>
 
 ###
