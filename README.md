@@ -2,10 +2,6 @@
   <img src="assets/header.webp" alt="Hi, I'm Ebrahim Gamdiwala. Engineer." width="100%" />
 </p>
 
-<h2 align="left">Hi 👋! My name is Ebrahim Gamdiwala.</h2>
-
-###
-
 <div align="left">
 I'm an Engineer and a final-year Computer Science (Data Science) student from India. I am passionate about building efficient web applications and exploring the fields of Machine Learning and backend development with Python and Flask.
 </div>
