@@ -30,6 +30,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: generate achievements.svg
+        run: python3 .github/scripts/achievements.py "${{ github.repository_owner }}" dist/achievements.svg
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: generate snake.svg
         uses: Platane/snk/svg-only@v3
         with:
