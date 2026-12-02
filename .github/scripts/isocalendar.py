@@ -4,7 +4,7 @@ a radar chart of contribution types, a language chart and streak stats.
 The calendar is based on the isocalendar plugin of lowlighter/metrics (https://github.com/lowlighter/metrics).
 MIT License, Copyright (c) 2020-present lowlighter.
 The layout of the radar and language charts takes ideas from yoshi389111/github-profile-3d-contrib (MIT License).
-Everything is in the purple of this profile, with a pulse and a glow. The script uses only the Python standard library.
+The colors come from this profile: the cubes are purple only, with a pulse and a glow. The script uses only the Python standard library.
 
 Usage: GITHUB_TOKEN=... python isocalendar.py <username> <output.svg>
 """
@@ -22,10 +22,11 @@ TEXT = "#FFFFFF"
 MUTED = "#8B949E"
 ACCENT = "#A970E8"
 GLOW = "#C9A8FF"
+PINK = "#F85D7F"
 # Cube colors from no contributions to the most contributions in a day.
 LEVELS = ["#1B1F2A", "#3B1F5C", "#5B2D8E", "#7F3FBF", "#A970E8"]
-# Everything is purple. The language chart uses purple shades from light to dark.
-LANGUAGE_COLORS = ["#A970E8", "#7F3FBF", "#C9A8FF", "#5B2D8E", "#E2D2FF", "#3B1F5C"]
+# The language chart uses the profile palette: purple, pink, yellow and lighter purples.
+LANGUAGE_COLORS = ["#7F3FBF", "#F85D7F", "#F8D866", "#A970E8", "#C9A8FF", "#5B2D8E"]
 
 WIDTH = 1000
 HEIGHT = 610
@@ -217,7 +218,7 @@ def style():
 
 
 def glow_filter():
-	"""A soft purple glow around bright shapes. It grows and shrinks with the pulse."""
+	"""A soft glow around bright shapes. On the cubes it grows and shrinks with the pulse."""
 	return (
 		'<defs><filter id="glow" x="-10%" y="-10%" width="120%" height="120%">'
 		'<feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="blur"/>'
@@ -304,7 +305,7 @@ def radar(totals, center, radius):
 		parts.append(f'<text x="{lx:.1f}" y="{ly - 4:.1f}" fill="{TEXT}" font-size="12" text-anchor="middle">{label}</text>')
 		parts.append(f'<text x="{lx:.1f}" y="{ly + 11:.1f}" fill="{ACCENT}" font-size="12" font-weight="600" text-anchor="middle">{totals[label]}</text>')
 	shape = " ".join(f"{x:.1f},{y:.1f}" for x, y in (point(angle, scaled(totals[label])) for angle, label in zip(angles, labels)))
-	parts.append(f'<polygon class="radar-shape" points="{shape}" fill="{ACCENT}" fill-opacity="0.4" stroke="{GLOW}" stroke-width="2.5" stroke-linejoin="round" filter="url(#glow)"/>')
+	parts.append(f'<polygon class="radar-shape" points="{shape}" fill="{PINK}" fill-opacity="0.4" stroke="{PINK}" stroke-width="2.5" stroke-linejoin="round" filter="url(#glow)"/>')
 	return parts
 
 
